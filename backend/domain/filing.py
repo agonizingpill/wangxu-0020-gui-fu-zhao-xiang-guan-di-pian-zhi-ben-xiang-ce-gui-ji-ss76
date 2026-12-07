@@ -60,3 +60,16 @@ def withdraw(conn, ticket, actor):
     if row["stage"] != "proposed" or (actor["role"] != "admin" and actor["username"] != row["proposed_by"]):
         raise DomainError(409, "Only an open ticket can be withdrawn by the original proposer or curator")
     return conn.execute("UPDATE refile_tickets SET stage='withdrawn' WHERE id=%s RETURNING *", (ticket,)).fetchone()
+
+
+# Batch reassignment (改归) of already filed records is implemented in
+# domain.reassignment; re-export it here so filing stays the single entry point
+# for refile-ticket operations.
+from domain.reassignment import (  # noqa: E402,F401
+    ReassignItem,
+    ReassignRequest,
+    SingleReassignRequest,
+    find_by_folio,
+    reassign,
+    reassign_batch,
+)
